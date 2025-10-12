@@ -2,3 +2,6 @@ name: tp4057
 description: Support for TP4057 LiPo battery charger, when connected to an ADC pin
 environment:
   sdk: ^2.0.0-alpha.188
+dependencies:
+  ema:
+    path: ../toit-ema/

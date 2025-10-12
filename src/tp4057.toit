@@ -8,6 +8,7 @@ import gpio
 import gpio.adc
 import math
 import log
+import ema
 
 /**
 Toit Driver for the TP4057 Battery Charging IC.  See README.md.
@@ -35,7 +36,6 @@ class Tp4057:
   static BATTERY-PRESENT-VOLTAGE  ::= 0.050
 
   // Public Variables
-  samples_/Deque          := Deque
   sample-size_/int        := 0
   sampling-tasks_/Map     := {:}
   sampling-wait/Duration  := Duration --ms=250
@@ -46,8 +46,9 @@ class Tp4057:
   slope-k_/float           := 0.0
 
   // Private Variables
-  pin_/gpio.Pin         :=?
-  adc_/adc.Adc          :=?
+  pin_/gpio.Pin := ?
+  adc_/adc.Adc  := ?
+  ema_/ema.Ema  := ?
 
   constructor
       --.voltage-empty/float=DEFAULT-VOLTAGE_EMPTY
@@ -57,6 +58,7 @@ class Tp4057:
     logger_ = logger
     pin_ = adc-pin
     adc_ = adc.Adc pin_
+    ema_ = ema.Ema
     slope-k_ = DEFAULT-SLOPE-K
 
   /*
@@ -86,10 +88,10 @@ class Tp4057:
   set-sampling-size sample-size/int -> none:
     sample-size_ = sample-size
     stop-all-tasks_
-    samples_.clear
+    ema_.reset
     if sample-size_ > 0:
-      samples_.reserve sample-size_
-      samples_.fill --from=0 --to=sample-size_ (read-voltage --immediate)
+      ema_.compute-alpha-from-coverage sample-size_ --recent-coverage=0.9 --set
+      ema_.add (read-voltage --immediate)
       sampling-tasks_[sample-size] = task:: sampling-task_
 
   set-sampling-rate persec/int -> none:
@@ -109,11 +111,7 @@ class Tp4057:
   */
   read-voltage --average -> float:
     if sample-size_ == 0: return 0.0
-    samples-total/float := 0.0
-    samples_.do:
-      //logger_.debug "read-voltage-average: adding $(it)"
-      samples-total += it
-    return (samples-total / samples_.size)
+    return ema_.average
 
   /**
   Returns immediate single voltage measurement from the ADC.
@@ -154,9 +152,7 @@ class Tp4057:
     voltage/float := 0.0
     while true:
       voltage = read-voltage --immediate
-      samples_.remove-last
-      samples_.add-first voltage
-      // logger_.debug "sampling-task_: added $(%0.3f voltage) [Deque size:$(samples_.size)] - sleeping $(sleep-duration.in-ms)"
+      ema_.add voltage
       sleep sleep-duration
 
   /**
