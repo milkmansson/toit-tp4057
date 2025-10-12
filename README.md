@@ -51,7 +51,7 @@ simple task, however this driver seeks to establish a State of Charge (SOC%)
 suggesting how full the battery is.  There is extra maths around this, so a
 driver was made to abstract this from the user.  Functions:
 - `read-voltage` - reads voltage (in Volts)
-- `set-sampling-size` - setting this > 0 enables (linear) averaging across the samples.  **Be aware this uses ESP32 resources**: this function starts a task in the background which collects and averages the data in software using the ESP32, with the sampling size and rate specified.  Setting it to 0 again cancels the task.
+- `set-sampling-size` - setting this > 0 enables (exponential moving) average across the samples.  **Be aware this uses ESP32 resources**: this function starts a task in the background which collects and averages the data in software using the ESP32, with the sampling size and rate specified.  Setting it to 0 again cancels the task.
 - `set-sampling-rate` - how many samples per second
 - `estimate-state-of-charge` - estimates state of charge of the cell, using slope K.
 - `set-slope-k` and `get-slope-k` - Configuring this value sets the slope of the
