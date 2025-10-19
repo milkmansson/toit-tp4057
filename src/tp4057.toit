@@ -20,7 +20,7 @@ class Tp4057:
   /** Default curve for the SOC Estimator */
   static DEFAULT-SLOPE-K          ::= 10.0
   /** Default Battery full value */
-  static DEFAULT-VOLTAGE_FULL     ::= 4.200
+  static DEFAULT-VOLTAGE-FULL     ::= 4.180
   /**
   Default Battery empty value.
 
@@ -51,8 +51,8 @@ class Tp4057:
   ema_/ema.Ema  := ?
 
   constructor
-      --.voltage-empty/float=DEFAULT-VOLTAGE_EMPTY
-      --.voltage-full/float=DEFAULT-VOLTAGE_FULL
+      --.voltage-empty/float=DEFAULT-VOLTAGE-EMPTY
+      --.voltage-full/float=DEFAULT-VOLTAGE-FULL
       --adc-pin/gpio.Pin=(gpio.Pin BEETLE-BATTERY-ADC-PIN --pull-up)
       --logger/log.Logger=(log.default.with-name "tp4057"):
     logger_ = logger
@@ -69,6 +69,14 @@ class Tp4057:
   */
   //is-charging -> bool:
   //  return false
+
+  /**
+  Determines if the device is plugged in.
+
+  This assumes charging is going on if necessary, no matter what.
+  */
+  is-plugged -> bool:
+    return read-voltage > DEFAULT-VOLTAGE_FULL
 
   /**
   $is-battery-present: Determine if battery is present.
