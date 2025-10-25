@@ -1,4 +1,3 @@
-
 // Copyright (C) 2025 Toit Contributors
 // Use of this source code is governed by an MIT-style license that can be
 // found in the package's LICENSE file.   This also file includes derivative
@@ -58,7 +57,7 @@ class Tp4057:
     logger_ = logger
     pin_ = adc-pin
     adc_ = adc.Adc pin_
-    ema_ = ema.Ema
+    ema_ = ema.Ema --quiet
     slope-k_ = DEFAULT-SLOPE-K
 
   /*
@@ -98,7 +97,7 @@ class Tp4057:
     stop-all-tasks_
     ema_.reset
     if sample-size_ > 0:
-      ema_.compute-alpha-from-coverage sample-size_ --recent-coverage=0.9 --set
+      ema_.compute-alpha-from-coverage sample-size_ --coverage=0.95 --set
       ema_.add (read-voltage --immediate)
       sampling-tasks_[sample-size] = task:: sampling-task_
 
