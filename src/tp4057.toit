@@ -155,12 +155,12 @@ class Tp4057:
   /**
   Background task collecting samples for averaging.
   */
-  sampling-task_ --sleep-duration/Duration=(Duration --ms=250) -> none:
+  sampling-task_ -> none:
     voltage/float := 0.0
     while true:
       voltage = read-voltage --immediate
       ema_.add voltage
-      sleep sleep-duration
+      sleep sampling-wait
 
   /**
   Clears out any tasks related to averaging, before adding more.
